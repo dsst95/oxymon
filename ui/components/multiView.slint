@@ -4,13 +4,15 @@ import { BpmGauge } from "gauges/bpmGauge.slint";
 import { OxygenationGauge } from "gauges/oxygenationGauge.slint";
 import { TemperatureGauge } from "gauges/temperatureGauge.slint";
 import { MeasurementScreen } from "measurementScreen.slint";
+import { OxygenationGraph } from "oxygenationGraph.slint";
 
 export enum AppState {
   SplashScreen,
   MeasurementScreen,
   BpmGauge,
   OxygenationGauge,
-  TemperatureGauge
+  TemperatureGauge,
+  OxygenationGraph
 }
 
 export component MultiView {
@@ -30,7 +32,6 @@ export component MultiView {
       padding: 1rem;
 
       BpmGauge {
-        visible: state == AppState.BpmGauge;
         value: 60;
       }
     }
@@ -39,7 +40,6 @@ export component MultiView {
       padding: 1rem;
 
       OxygenationGauge {
-        visible: state == AppState.OxygenationGauge;
         value: 96;
       }
     }
@@ -48,8 +48,15 @@ export component MultiView {
       padding: 1rem;
 
       TemperatureGauge {
-        visible: state == AppState.TemperatureGauge;
         value: 36.5;
+      }
+    }
+    VerticalBox {
+      visible: state == AppState.OxygenationGraph;
+      padding: 1rem;
+
+      OxygenationGraph {
+        values: [96, 95, 97, 94, 96, 98, 95, 97, 96, 98];
       }
     }
   }
