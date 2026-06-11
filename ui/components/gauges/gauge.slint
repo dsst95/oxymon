@@ -13,7 +13,7 @@ export component Gauge inherits Rectangle {
     width: 100%;
   }
   Image {
-    source: @image-url("../../icons/gauge_indicator.svg");
+    source: @image-url("../../icons/gauge_indicator.png");
     transform-rotation: max(min((value - minValue) * valueIndicatorMoveFactor, 220deg), 0deg);
     image-fit: ImageFit.contain;
     height: 100%;
