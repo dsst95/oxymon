@@ -1,0 +1,26 @@
+# setup.resc
+:name: STM32F429 Setup for oxymon
+:description: Simulation for STM32F429 for oxymon
+
+using sysbus
+
+# Create a new machine
+mach create "oxymon"
+
+# Load the hardware description of the discovery board
+machine LoadPlatformDescription @platforms/cpus/stm32f429.repl
+
+# Show the LTDC analyzer to visualize the display output
+showAnalyzer sysbus.ltdc
+
+# Load the compiled binary into the machine's memory
+macro reset
+"""
+    sysbus LoadELF @target/thumbv7em-none-eabihf/release/oxymon
+"""
+
+# Run the reset macro to load the binary into the memory
+runMacro $reset
+
+# Start the simulation
+start
