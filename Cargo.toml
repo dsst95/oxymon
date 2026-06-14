@@ -6,19 +6,36 @@ license = "GNU General Public License v3.0"
 publish = false
 
 [dependencies]
-embassy-stm32 = { version = "0.6.0", features = [
+embedded-hal = "1.0.0"
+embedded-hal-async = "1.0.0"
+embassy-embedded-hal = { git = "https://github.com/embassy-rs/embassy.git", package = "embassy-embedded-hal", rev = "6bc320467800c7fd390a9344aae0e7beb7d78d97", features = [
+  "defmt",
+] }
+embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", package = "embassy-sync", rev = "6bc320467800c7fd390a9344aae0e7beb7d78d97", features = [
+  "defmt",
+] }
+embassy-stm32 = { git = "https://github.com/embassy-rs/embassy.git", package = "embassy-stm32", rev = "6bc320467800c7fd390a9344aae0e7beb7d78d97", features = [
   "defmt",
   "stm32f429zi",
   "memory-x",
+  "time",
+  "time-driver-any",
+  "exti",
 ] }
-embassy-executor = { version = "0.10.0", features = [
+embassy-executor = { git = "https://github.com/embassy-rs/embassy.git", package = "embassy-executor", rev = "6bc320467800c7fd390a9344aae0e7beb7d78d97", features = [
   "platform-cortex-m",
   "executor-thread",
   "defmt",
 ] }
+embassy-time = { git = "https://github.com/embassy-rs/embassy.git", package = "embassy-time", rev = "6bc320467800c7fd390a9344aae0e7beb7d78d97", features = [
+  "defmt",
+] }
+embassy-futures = { git = "https://github.com/embassy-rs/embassy.git", package = "embassy-futures", rev = "6bc320467800c7fd390a9344aae0e7beb7d78d97" }
+stm32-fmc = "0.4.0"
 
 defmt = "1.0.1"
 defmt-rtt = "1.0.0"
+panic-probe = { version = "1.0.0", features = ["print-defmt"] }
 
 cortex-m = { version = "0.7.6", features = [
   "inline-asm",
@@ -26,14 +43,22 @@ cortex-m = { version = "0.7.6", features = [
 ] }
 cortex-m-rt = "0.7.0"
 
-panic-probe = { version = "1.0.0", features = ["print-defmt"] }
 slint = { version = "1.16.0", default-features = false, features = [
   "compat-1-2",
   "unsafe-single-threaded",
   "libm",
   "renderer-software",
-  "software-renderer-path"
+  "software-renderer-path",
 ] }
+
+static_cell = { version = "2.1.1" }
+embedded-alloc = { version = "0.7.0" }
+
+[profile.dev]
+opt-level = 1
+debug = 2
+split-debuginfo = "packed"
+inline-threshold = 0
 
 [profile.release]
 lto = true
@@ -47,5 +72,10 @@ slint-build = "1.16.0"
 
 [package.metadata.embassy]
 build = [
-  { target = "thumbv7em-none-eabi", artifact-dir = "out/examples/stm32f4", std-features = ["panic_immediate_abort"] },
+  { target = "thumbv7em-none-eabihf", artifact-dir = "out/examples/stm32f4", std-features = [
+    "panic_immediate_abort",
+  ] },
 ]
+
+[features]
+emulator = []
