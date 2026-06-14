@@ -1,4 +1,4 @@
-# setup.resc
+# oxymon_setup.resc
 :name: STM32F429 Setup for oxymon
 :description: Simulation for STM32F429 for oxymon
 
@@ -8,7 +8,9 @@ using sysbus
 mach create "oxymon"
 
 # Load the hardware description of the discovery board
-machine LoadPlatformDescription @platforms/cpus/stm32f429.repl
+machine LoadPlatformDescription @oxymon_platform.repl
+
+$bin?=@target/thumbv7em-none-eabihf/debug/oxymon
 
 # Show the LTDC analyzer to visualize the display output
 showAnalyzer sysbus.ltdc
@@ -16,11 +18,10 @@ showAnalyzer sysbus.ltdc
 # Load the compiled binary into the machine's memory
 macro reset
 """
-    sysbus LoadELF @target/thumbv7em-none-eabihf/release/oxymon
+    sysbus LoadELF $bin
 """
 
 # Run the reset macro to load the binary into the memory
 runMacro $reset
 
-# Start the simulation
-start
+machine StartGdbServer 3333

@@ -1,0 +1,4 @@
+using "platforms/cpus/stm32f429.repl"
+
+sdram: Memory.MappedMemory @ sysbus 0xD0000000
+    size: 0x00800000

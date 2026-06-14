@@ -1,0 +1,68 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build application for emulator",
+      "type": "shell",
+      "command": "cargo",
+      "args": [
+        "build",
+        "--target=thumbv7em-none-eabihf",
+        "--features=emulator"
+      ],
+      "problemMatcher": [
+        "$rustc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Run Renode",
+      "type": "shell",
+      "command": "renode",
+      "args": [
+        "${workspaceFolder}/oxymon_setup.resc"
+      ],
+      "dependsOn": [
+        "Build application for emulator"
+      ],
+      "isBackground": true,
+      "problemMatcher": {
+        "source": "Renode",
+        "pattern": {
+          "regexp": ""
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Renode, version .*",
+          "endsPattern": ".*GDB server with all CPUs started on port.*"
+        }
+      },
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Close Renode",
+      "command": "echo ${input:terminate}",
+      "type": "shell",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "terminate",
+      "type": "command",
+      "command": "workbench.action.tasks.terminate",
+      "args": "terminateAll"
+    }
+  ]
+}
