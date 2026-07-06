@@ -15,10 +15,12 @@ use {
 
 pub const DISPLAY_WIDTH: usize = 240;
 pub const DISPLAY_HEIGHT: usize = 320;
+
 type TargetPixelType = software_renderer::Rgb565Pixel;
 
 #[unsafe(link_section = ".frame_buffer")]
 pub static FB1: StaticCell<[TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH]> = StaticCell::new();
+
 #[unsafe(link_section = ".frame_buffer")]
 pub static FB2: StaticCell<[TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH]> = StaticCell::new();
 
@@ -34,19 +36,19 @@ bind_interrupts!(
 );
 
 pub struct LtdcPeripheral<'a> {
-  pub fb1: &'a mut [TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH],
-  pub fb2: &'a mut [TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH],
+  work_buffer: &'a mut [TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH],
+  display_buffer: &'a mut [TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH],
   ltdc: Option<Ltdc<'a, peripherals::LTDC, ltdc::Rgb565>>,
 }
 
 impl<'a> LtdcPeripheral<'a> {
   pub fn new() -> Self {
-    let fb1 = unsafe { Self::init_fb_in_place(FB1.uninit()) };
-    let fb2 = unsafe { Self::init_fb_in_place(FB2.uninit()) };
+    let work_buffer = unsafe { Self::init_fb_in_place(FB1.uninit()) };
+    let display_buffer = unsafe { Self::init_fb_in_place(FB2.uninit()) };
 
     Self {
-      fb1,
-      fb2,
+      work_buffer,
+      display_buffer,
       ltdc: None,
     }
   }
@@ -152,13 +154,29 @@ impl<'a> LtdcPeripheral<'a> {
       .ltdc
       .as_mut()
       .unwrap()
-      .set_buffer(ltdc::LtdcLayer::Layer1, self.fb1.as_ptr() as *const _)
+      .set_buffer(ltdc::LtdcLayer::Layer1, self.display_buffer.as_ptr() as *const _)
       .await
       .unwrap();
 
     self.ltdc.as_mut().unwrap().enable();
 
     self
+  }
+
+  pub fn get_active_buffer(&mut self) -> &mut [TargetPixelType; DISPLAY_WIDTH * DISPLAY_HEIGHT] {
+    self.work_buffer
+  }
+
+  pub async fn swap_buffers(&mut self) {
+    self
+      .ltdc
+      .as_mut()
+      .unwrap()
+      .set_buffer(ltdc::LtdcLayer::Layer1, self.work_buffer.as_ptr() as *const _)
+      .await
+      .unwrap();
+
+    core::mem::swap(&mut self.work_buffer, &mut self.display_buffer);
   }
 
   unsafe fn init_fb_in_place(

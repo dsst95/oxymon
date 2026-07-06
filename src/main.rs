@@ -7,6 +7,7 @@ use {defmt_rtt as _, panic_probe as _};
 
 use alloc::boxed::Box;
 use embassy_executor::Spawner;
+use embassy_time::Timer;
 use slint::platform::software_renderer::MinimalSoftwareWindow;
 
 use crate::drivers::{
@@ -42,20 +43,17 @@ async fn main(_spawner: Spawner) {
     DISPLAY_HEIGHT as u32,
   ));
 
-  slint::platform::update_timers_and_animations();
-
-  let mut work_buffer = ltdc.fb1;
-  let mut display_buffer = ltdc.fb2;
-
   loop {
-    window.draw_if_needed(|renderer| {
-      // TODO: wait for swap
+    slint::platform::update_timers_and_animations();
 
-      renderer.render(work_buffer, DISPLAY_WIDTH);
-
-      // // TODO swap buffer
-
-      core::mem::swap(&mut work_buffer, &mut display_buffer);
+    let is_dirty = window.draw_if_needed(|renderer| {
+      renderer.render(ltdc.get_active_buffer(), DISPLAY_WIDTH);
     });
+
+    if is_dirty {
+      ltdc.swap_buffers().await;
+    } else {
+      Timer::after_millis(10).await;
+    }
   }
 }

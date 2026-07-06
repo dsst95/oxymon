@@ -19,6 +19,6 @@ impl Platform for OxymonStm {
     Ok(self.window.clone())
   }
   fn duration_since_start(&self) -> core::time::Duration {
-    Instant::now().elapsed().into()
+    Instant::now().duration_since(Instant::from_secs(0)).into()
   }
 }
