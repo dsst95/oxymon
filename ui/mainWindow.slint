@@ -2,12 +2,13 @@ import { MultiView, AppState } from "components/multiView.slint";
 import { GroupBox } from "std-widgets.slint";
 
 export component MainWindow inherits Window {
-  in property <AppState> state;
+  in property <AppState> state: AppState.SplashScreen;
 
   no-frame: true;
   full-screen: true;
+  background: #3e3e3e;
 
   MultiView {
-    state: AppState.SplashScreen;
+    state: state;
   }
 }

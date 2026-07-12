@@ -29,7 +29,7 @@ async fn main(_spawner: Spawner) {
   fmc::init();
 
   let mut ltdc = ltdc::LtdcPeripheral::new();
-  ltdc = ltdc.init().await;
+  ltdc.init().await;
 
   let window = MinimalSoftwareWindow::new(
     slint::platform::software_renderer::RepaintBufferType::SwappedBuffers,

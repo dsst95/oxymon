@@ -87,11 +87,12 @@ impl ILI9341 {
     )
     .await;
 
+    // Set memory access control for landscape orientation (rotate display)
     Self::write_command_with_data(
       spi,
       dc,
       Command::MemoryAccessControl as u8,
-      &[0xC8], // VRH[5:0]
+      &[0x28],
     )
     .await;
     Self::write_command_with_data(
@@ -118,18 +119,19 @@ impl ILI9341 {
     )
     .await;
 
+    // For landscape: columns = 0..319, pages = 0..239
     Self::write_command_with_data(
       spi,
       dc,
       Command::ColumnAddressSet as u8,
-      &[0x00, 0x00, 0x00, 0xEF], // VRH[5:0]
+      &[0x00, 0x00, 0x01, 0x3F], // 0..319
     )
     .await;
     Self::write_command_with_data(
       spi,
       dc,
       Command::PageAddressSet as u8,
-      &[0x00, 0x00, 0x01, 0x3F], // VRH[5:0]
+      &[0x00, 0x00, 0x00, 0xEF], // 0..239
     )
     .await;
     Self::write_command_with_data(

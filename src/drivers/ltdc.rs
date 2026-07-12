@@ -13,8 +13,9 @@ use {
   embassy_sync::mutex::Mutex,
 };
 
-pub const DISPLAY_WIDTH: usize = 240;
-pub const DISPLAY_HEIGHT: usize = 320;
+// Display is rotated to landscape, use 320x240 (width x height)
+pub const DISPLAY_WIDTH: usize = 320;
+pub const DISPLAY_HEIGHT: usize = 240;
 
 type TargetPixelType = software_renderer::Rgb565Pixel;
 
@@ -53,7 +54,7 @@ impl<'a> LtdcPeripheral<'a> {
     }
   }
 
-  pub async fn init(mut self) -> Self {
+  pub async fn init(&mut self) {
     let peripherals = unsafe { Peripherals::steal() };
 
     #[cfg(not(feature = "emulator"))]
@@ -154,13 +155,14 @@ impl<'a> LtdcPeripheral<'a> {
       .ltdc
       .as_mut()
       .unwrap()
-      .set_buffer(ltdc::LtdcLayer::Layer1, self.display_buffer.as_ptr() as *const _)
+      .set_buffer(
+        ltdc::LtdcLayer::Layer1,
+        self.display_buffer.as_ptr() as *const _,
+      )
       .await
       .unwrap();
 
     self.ltdc.as_mut().unwrap().enable();
-
-    self
   }
 
   pub fn get_active_buffer(&mut self) -> &mut [TargetPixelType; DISPLAY_WIDTH * DISPLAY_HEIGHT] {
@@ -172,7 +174,10 @@ impl<'a> LtdcPeripheral<'a> {
       .ltdc
       .as_mut()
       .unwrap()
-      .set_buffer(ltdc::LtdcLayer::Layer1, self.work_buffer.as_ptr() as *const _)
+      .set_buffer(
+        ltdc::LtdcLayer::Layer1,
+        self.work_buffer.as_ptr() as *const _,
+      )
       .await
       .unwrap();
 
@@ -184,7 +189,8 @@ impl<'a> LtdcPeripheral<'a> {
   ) -> &mut [TargetPixelType; DISPLAY_WIDTH * DISPLAY_HEIGHT] {
     let ptr = buf.as_mut_ptr();
     unsafe {
-      addr_of_mut!((*ptr)).write([software_renderer::Rgb565Pixel(0); DISPLAY_WIDTH * DISPLAY_HEIGHT]);
+      addr_of_mut!((*ptr))
+        .write([software_renderer::Rgb565Pixel(0); DISPLAY_WIDTH * DISPLAY_HEIGHT]);
 
       // Safety: we have written valid bytes to the data structure
       buf.assume_init_mut()
