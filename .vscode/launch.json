@@ -11,6 +11,21 @@
       "cwd": "${workspaceRoot}",
       "miDebuggerPath": "arm-none-eabi-gdb",
       "program": "${workspaceFolder}/target/thumbv7em-none-eabihf/debug/oxymon",
+    },
+    {
+      "name": "Debug application (STM32)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "openocd",
+      "cwd": "${workspaceRoot}",
+      "executable": "${workspaceRoot}/target/thumbv7em-none-eabihf/debug/oxymon",
+      "device": "STM32F429ZI",
+      "configFiles": [
+        "interface/stlink.cfg",
+        "target/stm32f4x.cfg"
+      ],
+      "preLaunchTask": "Build application",
+      "runToEntryPoint": "main"
     }
   ]
 }

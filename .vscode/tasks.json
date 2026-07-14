@@ -23,6 +23,26 @@
       }
     },
     {
+      "label": "Build application",
+      "type": "shell",
+      "command": "cargo",
+      "args": [
+        "build",
+        "--target=thumbv7em-none-eabihf"
+      ],
+      "problemMatcher": [
+        "$rustc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
       "label": "Run Renode",
       "type": "shell",
       "command": "renode",
