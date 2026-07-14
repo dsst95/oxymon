@@ -1,9 +1,8 @@
-use core::{mem::MaybeUninit, ptr::addr_of_mut};
 use embassy_stm32::dma::{self};
 use embassy_stm32::ltdc::{self, Ltdc, LtdcConfiguration, LtdcLayerConfig};
 use embassy_stm32::{Peripherals, bind_interrupts, peripherals};
-use slint::platform::software_renderer;
-use static_cell::StaticCell;
+use grounded::uninit::GroundedArrayCell;
+use slint::platform::software_renderer::{self, Rgb565Pixel};
 
 #[cfg(not(feature = "emulator"))]
 use {
@@ -13,21 +12,17 @@ use {
   embassy_sync::mutex::Mutex,
 };
 
-// Display is rotated to landscape, use 320x240 (width x height)
 pub const DISPLAY_WIDTH: usize = 320;
 pub const DISPLAY_HEIGHT: usize = 240;
+const BUFFER_SIZE: usize = DISPLAY_HEIGHT * DISPLAY_WIDTH;
 
 type TargetPixelType = software_renderer::Rgb565Pixel;
 
 #[unsafe(link_section = ".frame_buffer")]
-pub static FB1: StaticCell<[TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH]> = StaticCell::new();
+pub static mut FB1: GroundedArrayCell<TargetPixelType, BUFFER_SIZE> = GroundedArrayCell::uninit();
 
 #[unsafe(link_section = ".frame_buffer")]
-pub static FB2: StaticCell<[TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH]> = StaticCell::new();
-
-#[cfg(not(feature = "emulator"))]
-#[unsafe(link_section = ".heap")]
-static SPI_BUS: StaticCell<Mutex<NoopRawMutex, spi::Spi<'_, Async, Master>>> = StaticCell::new();
+pub static mut FB2: GroundedArrayCell<TargetPixelType, BUFFER_SIZE> = GroundedArrayCell::uninit();
 
 bind_interrupts!(
     struct Irqs {
@@ -37,15 +32,25 @@ bind_interrupts!(
 );
 
 pub struct LtdcPeripheral<'a> {
-  work_buffer: &'a mut [TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH],
-  display_buffer: &'a mut [TargetPixelType; DISPLAY_HEIGHT * DISPLAY_WIDTH],
+  work_buffer: &'a mut [TargetPixelType],
+  display_buffer: &'a mut [TargetPixelType],
   ltdc: Option<Ltdc<'a, peripherals::LTDC, ltdc::Rgb565>>,
 }
 
 impl<'a> LtdcPeripheral<'a> {
   pub fn new() -> Self {
-    let work_buffer = unsafe { Self::init_fb_in_place(FB1.uninit()) };
-    let display_buffer = unsafe { Self::init_fb_in_place(FB2.uninit()) };
+    let (work_buffer, display_buffer): (&mut [TargetPixelType], &mut [TargetPixelType]) = unsafe {
+      let work_buffer_cell = &mut *core::ptr::addr_of_mut!(FB1);
+      let display_buffer_cell = &mut *core::ptr::addr_of_mut!(FB2);
+
+      work_buffer_cell.initialize_all_copied(Rgb565Pixel(0));
+      display_buffer_cell.initialize_all_copied(Rgb565Pixel(0));
+
+      (
+        work_buffer_cell.get_subslice_mut_unchecked(0, BUFFER_SIZE),
+        display_buffer_cell.get_subslice_mut_unchecked(0, BUFFER_SIZE),
+      )
+    };
 
     Self {
       work_buffer,
@@ -89,11 +94,10 @@ impl<'a> LtdcPeripheral<'a> {
         spi_cfg,
       );
 
-      let lcd_spi_bus = Mutex::new(lcd_spi);
-      let lcd_spi_bus = SPI_BUS.init(lcd_spi_bus);
+      let lcd_spi_bus: Mutex<NoopRawMutex, spi::Spi<'_, Async, Master>> = Mutex::new(lcd_spi);
 
       // Wrap it with the adapter
-      let mut spi_device = SpiDevice::new(lcd_spi_bus, cs);
+      let mut spi_device = SpiDevice::new(&lcd_spi_bus, cs);
       let mut delay = Delay;
 
       ILI9341::init(&mut spi_device, &mut delay, &mut dc).await;
@@ -165,7 +169,7 @@ impl<'a> LtdcPeripheral<'a> {
     self.ltdc.as_mut().unwrap().enable();
   }
 
-  pub fn get_active_buffer(&mut self) -> &mut [TargetPixelType; DISPLAY_WIDTH * DISPLAY_HEIGHT] {
+  pub fn get_active_buffer(&mut self) -> &mut [TargetPixelType] {
     self.work_buffer
   }
 
@@ -182,18 +186,5 @@ impl<'a> LtdcPeripheral<'a> {
       .unwrap();
 
     core::mem::swap(&mut self.work_buffer, &mut self.display_buffer);
-  }
-
-  unsafe fn init_fb_in_place(
-    buf: &mut MaybeUninit<[TargetPixelType; DISPLAY_WIDTH * DISPLAY_HEIGHT]>,
-  ) -> &mut [TargetPixelType; DISPLAY_WIDTH * DISPLAY_HEIGHT] {
-    let ptr = buf.as_mut_ptr();
-    unsafe {
-      addr_of_mut!((*ptr))
-        .write([software_renderer::Rgb565Pixel(0); DISPLAY_WIDTH * DISPLAY_HEIGHT]);
-
-      // Safety: we have written valid bytes to the data structure
-      buf.assume_init_mut()
-    }
   }
 }

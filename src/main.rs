@@ -5,8 +5,9 @@ extern crate alloc;
 
 use {defmt_rtt as _, panic_probe as _};
 
-use alloc::boxed::Box;
+use alloc::{boxed::Box};
 use embassy_executor::Spawner;
+use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
 use embassy_time::Timer;
 use slint::platform::software_renderer::MinimalSoftwareWindow;
 
@@ -23,8 +24,10 @@ mod slint_backend;
 
 slint::include_modules!();
 
+static UI_CHANNEL: Channel<CriticalSectionRawMutex, AppState, 2> = Channel::new();
+
 #[embassy_executor::main]
-async fn main(_spawner: Spawner) {
+async fn main(spawner: Spawner) {
   peripherals::init();
   fmc::init();
 
@@ -36,12 +39,15 @@ async fn main(_spawner: Spawner) {
   );
   slint::platform::set_platform(Box::new(OxymonStm::new(window.clone()))).unwrap();
 
-  let _oxymon_ui = MainWindow::new();
+  let oxymon_ui = MainWindow::new().unwrap();
 
   window.set_size(slint::PhysicalSize::new(
     DISPLAY_WIDTH as u32,
     DISPLAY_HEIGHT as u32,
   ));
+
+  spawner.spawn(measurement_task().unwrap());
+  spawner.spawn(ui_task(oxymon_ui).unwrap());
 
   loop {
     slint::platform::update_timers_and_animations();
@@ -55,5 +61,20 @@ async fn main(_spawner: Spawner) {
     } else {
       Timer::after_millis(10).await;
     }
+  }
+}
+
+#[embassy_executor::task]
+async fn measurement_task() {
+  // TODO: Initialize SpO2 sensor and start measurement and switch to measurement screen after 5 seconds
+  Timer::after(embassy_time::Duration::from_secs(5)).await;
+  UI_CHANNEL.send(AppState::MeasurementScreen).await;
+}
+
+#[embassy_executor::task]
+async fn ui_task(oxymon_ui: MainWindow) {
+  loop {
+    let state = UI_CHANNEL.receive().await;
+    oxymon_ui.set_state(state);
   }
 }

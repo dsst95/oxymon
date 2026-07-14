@@ -53,6 +53,7 @@ slint = { version = "1.17.0", default-features = false, features = [
 
 static_cell = { version = "2.1.1" }
 embedded-alloc = { version = "0.7.0" }
+grounded = { version = "0.2.1" }
 
 [profile.dev]
 opt-level = 1
