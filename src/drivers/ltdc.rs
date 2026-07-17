@@ -12,8 +12,8 @@ use {
   embassy_sync::mutex::Mutex,
 };
 
-pub const DISPLAY_WIDTH: usize = 320;
-pub const DISPLAY_HEIGHT: usize = 240;
+pub const DISPLAY_WIDTH: usize = 240;
+pub const DISPLAY_HEIGHT: usize = 320;
 const BUFFER_SIZE: usize = DISPLAY_HEIGHT * DISPLAY_WIDTH;
 
 type TargetPixelType = software_renderer::Rgb565Pixel;

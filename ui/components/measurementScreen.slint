@@ -12,21 +12,22 @@ export component MeasurementScreen {
     spacing: 0.5rem;
     padding: 1rem;
 
-    Row {
-      BpmGauge {
-        value: 60;
-      }
-      OxygenationGauge {
-        value: 96;
-      }
-      TemperatureGauge {
-        value: 36.5;
-      }
+    BpmGauge {
+      value: 60;
     }
-    Row {
-      OxygenationGraph {
-        colspan: 3;
-      }
+    OxygenationGauge {
+      value: 96;
+    }
+    TemperatureGauge {
+      value: 36.5;
+      row: 1;
+      colspan: 2;
+      height: 25%;
+    }
+    OxygenationGraph {
+      colspan: 2;
+      row: 2;
+      height: 35%;
     }
   }
 }
