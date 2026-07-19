@@ -1,0 +1,18 @@
+import { ValueState, MeasurementValue } from "measurementValue.slint";
+
+export component Oxygenation inherits MeasurementValue {
+  variable: "SpO₂";
+  unit: "%";
+
+  changed value => {
+    if (self.value >= 95) {
+      self.valueState = ValueState.Normal;
+    } else if (self.value >= 90) {
+      self.valueState = ValueState.Mild;
+    } else if (self.value >= 85) {
+      self.valueState = ValueState.Moderate;
+    } else {
+      self.valueState = ValueState.Critical;
+    }
+  }
+}

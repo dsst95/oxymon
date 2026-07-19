@@ -1,0 +1,18 @@
+import { ValueState, MeasurementValue } from "measurementValue.slint";
+
+export component Temperature inherits MeasurementValue {
+  variable: "Temp";
+  unit: "°C";
+
+  changed value => {
+    if (self.value >= 36 && self.value < 37.5) {
+      self.valueState = ValueState.Normal;
+    } else if ((self.value >= 35 && self.value < 36) || (self.value >= 37.5 && self.value < 39)) {
+      self.valueState = ValueState.Mild;
+    } else if ((self.value >= 32 && self.value < 35) || (self.value >= 39 && self.value < 40)) {
+      self.valueState = ValueState.Moderate;
+    } else {
+      self.valueState = ValueState.Critical;
+    }
+  }
+}

@@ -1,17 +1,17 @@
 import { VerticalBox, GridBox } from "std-widgets.slint";
 import { SplashScreen } from "./splashScreen.slint";
-import { BpmGauge } from "gauges/bpmGauge.slint";
-import { OxygenationGauge } from "gauges/oxygenationGauge.slint";
-import { TemperatureGauge } from "gauges/temperatureGauge.slint";
+import { Bpm } from "measurementValues/bpm.slint";
+import { Oxygenation } from "measurementValues/oxygenation.slint";
+import { Temperature } from "measurementValues/temperature.slint";
 import { MeasurementScreen } from "measurementScreen.slint";
 import { OxygenationGraph } from "oxygenationGraph.slint";
 
 export enum AppState {
   SplashScreen,
   MeasurementScreen,
-  BpmGauge,
-  OxygenationGauge,
-  TemperatureGauge,
+  Bpm,
+  Oxygenation,
+  Temperature,
   OxygenationGraph
 }
 
@@ -29,26 +29,26 @@ export component MultiView {
       visible: state == AppState.MeasurementScreen;
     }
     VerticalBox {
-      visible: state == AppState.BpmGauge;
+      visible: state == AppState.Bpm;
       padding: 1rem;
 
-      BpmGauge {
+      Bpm {
         value: 60;
       }
     }
     VerticalBox {
-      visible: state == AppState.OxygenationGauge;
+      visible: state == AppState.Oxygenation;
       padding: 1rem;
 
-      OxygenationGauge {
+      Oxygenation {
         value: 96;
       }
     }
     VerticalBox {
-      visible: state == AppState.TemperatureGauge;
+      visible: state == AppState.Temperature;
       padding: 1rem;
 
-      TemperatureGauge {
+      Temperature {
         value: 36.5;
       }
     }
@@ -56,6 +56,7 @@ export component MultiView {
       visible: state == AppState.OxygenationGraph;
       padding: 1rem;
       height: 50%;
+      y: parent.height * 0.5;
 
       OxygenationGraph {
         values: [96, 95, 97, 94, 96, 98, 95, 97, 96, 98];

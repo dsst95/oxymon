@@ -51,12 +51,11 @@ slint = { version = "1.17.0", default-features = false, features = [
   "software-renderer-path",
 ] }
 
-static_cell = { version = "2.1.1" }
 embedded-alloc = { version = "0.7.0" }
 grounded = { version = "0.2.1" }
 
 [profile.dev]
-opt-level = 1
+opt-level = 0
 debug = 2
 split-debuginfo = "packed"
 

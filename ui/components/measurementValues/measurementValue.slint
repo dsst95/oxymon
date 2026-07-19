@@ -1,0 +1,58 @@
+export enum ValueState {
+  Normal,
+  Mild,
+  Moderate,
+  Critical
+}
+
+export component MeasurementValue inherits Rectangle {
+  in property <float> value: 0;
+  in property <string> unit;
+  in property <string> variable;
+  in property <ValueState> valueState;
+
+  property <color> criticalColor: #ff5c5c;
+  property <color> moderateColor: #ffa55c;
+  property <color> mildColor: #fcff5c;
+  property <color> normalColor: #7dff5c;
+
+  background: normalColor;
+
+  changed valueState => {
+    if (self.valueState == ValueState.Normal) {
+      self.background = self.normalColor;
+    } else if (self.valueState == ValueState.Mild) {
+      self.background = self.mildColor;
+    } else if (self.valueState == ValueState.Moderate) {
+      self.background = self.moderateColor;
+    } else if (self.valueState == ValueState.Critical) {
+      self.background = self.criticalColor;
+    }
+  }
+
+  animate background {
+    duration: 250ms;
+    easing: ease-in-out-elastic;
+  }
+
+  Text {
+    text: variable;
+    font-family: "Sans";
+    font-weight: 800;
+    font-size: 1.75rem;
+    color: #000000;
+    horizontal-alignment: TextHorizontalAlignment.center;
+    vertical-alignment: TextVerticalAlignment.center;
+    y: parent.height * 0.5 - 3rem;
+  }
+
+  Text {
+    text: value + " " + unit;
+    font-family: "Sans";
+    font-weight: 800;
+    font-size: 1.75rem;
+    horizontal-alignment: TextHorizontalAlignment.center;
+    color: #000000;
+    y: parent.height * 0.5;
+  }
+}

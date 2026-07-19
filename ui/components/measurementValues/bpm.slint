@@ -1,0 +1,18 @@
+import { ValueState, MeasurementValue } from "measurementValue.slint";
+
+export component Bpm inherits MeasurementValue {
+  variable: "PR";
+  unit: "BPM";
+
+  changed value => {
+    if (self.value >= 60 && self.value < 100) {
+      self.valueState = ValueState.Normal;
+    } else if ((self.value < 60 && self.value >= 40) || (self.value >= 100 && self.value < 120)) {
+      self.valueState = ValueState.Mild;
+    } else if ((self.value < 40 && self.value >= 30) || (self.value >= 120 && self.value < 140)) {
+      self.valueState = ValueState.Moderate;
+    } else {
+      self.valueState = ValueState.Critical;
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { GridBox } from "std-widgets.slint";
-import { BpmGauge } from "gauges/bpmGauge.slint";
-import { OxygenationGauge } from "gauges/oxygenationGauge.slint";
-import { TemperatureGauge } from "gauges/temperatureGauge.slint";
+import { Bpm } from "measurementValues/bpm.slint";
+import { Oxygenation } from "measurementValues/oxygenation.slint";
+import { Temperature } from "measurementValues/temperature.slint";
 import { OxygenationGraph } from "oxygenationGraph.slint";
 
 export component MeasurementScreen {
@@ -12,17 +12,15 @@ export component MeasurementScreen {
     spacing: 0.5rem;
     padding: 1rem;
 
-    BpmGauge {
+    Bpm {
       value: 60;
     }
-    OxygenationGauge {
-      value: 96;
+    Oxygenation {
+      value: 94;
     }
-    TemperatureGauge {
+    Temperature {
       value: 36.5;
       row: 1;
-      colspan: 2;
-      height: 25%;
     }
     OxygenationGraph {
       colspan: 2;
