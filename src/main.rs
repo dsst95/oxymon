@@ -50,9 +50,9 @@ async fn main(spawner: Spawner) {
     DISPLAY_HEIGHT as u32,
   ));
 
-  spawner.spawn(measurement_task().unwrap());
-  spawner.spawn(button_task().unwrap());
   spawner.spawn(ui_task(oxymon_ui).unwrap());
+  spawner.spawn(button_task().unwrap());
+  spawner.spawn(measurement_task().unwrap());
 
   loop {
     slint::platform::update_timers_and_animations();
