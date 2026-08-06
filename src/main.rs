@@ -8,7 +8,6 @@ use {defmt_rtt as _, panic_probe as _};
 use alloc::{boxed::Box};
 use core::sync::atomic::{AtomicUsize, Ordering};
 use embassy_executor::Spawner;
-use embassy_stm32::gpio::{Input, Pull};
 use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
 use embassy_time::Timer;
 use slint::platform::software_renderer::MinimalSoftwareWindow;
@@ -33,7 +32,7 @@ static CURRENT_UI_STATE: AtomicUsize = AtomicUsize::new(AppState::SplashScreen a
 
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
-  let peripherals = peripherals::init();
+  peripherals::init();
   fmc::init();
 
   let mut ltdc = ltdc::LtdcPeripheral::new();
@@ -52,7 +51,7 @@ async fn main(spawner: Spawner) {
   ));
 
   spawner.spawn(measurement_task().unwrap());
-  spawner.spawn(button_task(Input::new(peripherals.PA0, Pull::Up)).unwrap());
+  spawner.spawn(button_task().unwrap());
   spawner.spawn(ui_task(oxymon_ui).unwrap());
 
   loop {
