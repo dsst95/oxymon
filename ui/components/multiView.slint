@@ -16,6 +16,10 @@ export enum AppState {
 }
 
 export component MultiView {
+  in property <float> temperature: 0;
+  in property <float> bpm: 0;
+  in property <float> oxygenation: 0;
+  in property <[int]> oxygenationValues;
   in property <AppState> state;
 
   height: 100%;
@@ -33,7 +37,7 @@ export component MultiView {
       padding: 1rem;
 
       Bpm {
-        value: 60;
+        value: bpm;
       }
     }
     VerticalBox {
@@ -41,7 +45,7 @@ export component MultiView {
       padding: 1rem;
 
       Oxygenation {
-        value: 96;
+        value: oxygenation;
       }
     }
     VerticalBox {
@@ -49,7 +53,7 @@ export component MultiView {
       padding: 1rem;
 
       Temperature {
-        value: 36.5;
+        value: temperature;
       }
     }
     VerticalBox {
@@ -59,7 +63,7 @@ export component MultiView {
       y: parent.height * 0.5;
 
       OxygenationGraph {
-        values: [96, 95, 97, 94, 96, 98, 95, 97, 96, 98];
+        values: oxygenationValues;
       }
     }
   }

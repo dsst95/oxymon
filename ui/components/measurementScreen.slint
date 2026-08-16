@@ -5,6 +5,11 @@ import { Temperature } from "measurementValues/temperature.slint";
 import { OxygenationGraph } from "oxygenationGraph.slint";
 
 export component MeasurementScreen {
+  in property <float> temperature: 0;
+  in property <float> bpm: 0;
+  in property <float> oxygenation: 0;
+  in property <[int]> oxygenationValues;
+
   height: 100%;
   width: 100%;
 
@@ -13,19 +18,20 @@ export component MeasurementScreen {
     padding: 1rem;
 
     Bpm {
-      value: 60;
+      value: bpm;
     }
     Oxygenation {
-      value: 94;
+      value: oxygenation;
     }
     Temperature {
-      value: 36.5;
+      value: temperature;
       row: 1;
     }
     OxygenationGraph {
       colspan: 2;
       row: 2;
       height: 35%;
+      values: oxygenationValues;
     }
   }
 }

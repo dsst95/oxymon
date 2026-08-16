@@ -2,6 +2,10 @@ import { MultiView, AppState } from "components/multiView.slint";
 import { GroupBox } from "std-widgets.slint";
 
 export component MainWindow inherits Window {
+  in property <float> temperature: 0;
+  in property <float> bpm: 0;
+  in property <float> oxygenation: 0;
+  in property <[int]> oxygenationValues;
   in property <AppState> state: AppState.SplashScreen;
 
   no-frame: true;
@@ -10,5 +14,9 @@ export component MainWindow inherits Window {
 
   MultiView {
     state: state;
+    temperature: temperature;
+    bpm: bpm;
+    oxygenation: oxygenation;
+    oxygenationValues: oxygenationValues;
   }
 }
