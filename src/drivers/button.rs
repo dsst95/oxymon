@@ -1,8 +1,11 @@
 use embassy_stm32::exti::{self, ExtiInput};
 use embassy_stm32::gpio::Pull;
 use embassy_stm32::{Peripherals, bind_interrupts, interrupt};
+use embassy_time::Timer;
 
-use crate::{AppState, CURRENT_UI_STATE, UI_CHANNEL};
+use crate::{AppState, UI_CHANNEL, CURRENT_UI_STATE};
+
+const DEBOUNCE_MS: u64 = 20; // Debounce time in milliseconds
 
 bind_interrupts!(
     struct Irqs {
@@ -10,7 +13,7 @@ bind_interrupts!(
     }
 );
 
-fn index_to_state(index: usize) -> AppState {
+fn index_to_state(index: u8) -> AppState {
   match index {
     0 => AppState::SplashScreen,
     1 => AppState::MeasurementScreen,
@@ -41,12 +44,23 @@ pub async fn button_task() {
   loop {
     button.wait_for_rising_edge().await;
 
-    let current_state = index_to_state(CURRENT_UI_STATE.load(core::sync::atomic::Ordering::SeqCst));
-    let next_state = next_state(current_state);
+    // Debounce: wait for button to stabilize
+    Timer::after_millis(DEBOUNCE_MS).await;
 
-    if next_state != AppState::SplashScreen {
-      CURRENT_UI_STATE.store(next_state as usize, core::sync::atomic::Ordering::SeqCst);
-      UI_CHANNEL.send(next_state).await;
+    // Double-check button is still pressed (optional, for extra safety)
+    if button.is_high() {
+      let current_state = index_to_state(CURRENT_UI_STATE.load(core::sync::atomic::Ordering::SeqCst));
+
+      let new_state = next_state(current_state);
+
+      if new_state != AppState::SplashScreen {
+        CURRENT_UI_STATE.store(new_state as u8, core::sync::atomic::Ordering::SeqCst);
+        UI_CHANNEL.send(new_state).await;
+      }
+
+      // Wait for button release before allowing next press
+      button.wait_for_falling_edge().await;
+      Timer::after_millis(DEBOUNCE_MS).await;
     }
   }
 }

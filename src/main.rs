@@ -6,7 +6,7 @@ extern crate alloc;
 use {defmt_rtt as _, panic_probe as _};
 
 use alloc::{boxed::Box};
-use core::sync::atomic::{AtomicUsize, Ordering};
+use core::sync::atomic::{AtomicU8, Ordering};
 use embassy_executor::Spawner;
 use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
 use embassy_time::Timer;
@@ -27,8 +27,8 @@ mod slint_backend;
 
 slint::include_modules!();
 
-static UI_CHANNEL: Channel<CriticalSectionRawMutex, AppState, 2> = Channel::new();
-static CURRENT_UI_STATE: AtomicUsize = AtomicUsize::new(AppState::SplashScreen as usize);
+static UI_CHANNEL: Channel<CriticalSectionRawMutex, AppState, 8> = Channel::new();
+static CURRENT_UI_STATE: AtomicU8 = AtomicU8::new(AppState::SplashScreen as u8);
 
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
@@ -73,7 +73,7 @@ async fn main(spawner: Spawner) {
 async fn measurement_task() {
   // TODO: Initialize SpO2 sensor and start measurement and switch to measurement screen after 5 seconds
   Timer::after(embassy_time::Duration::from_secs(5)).await;
-  CURRENT_UI_STATE.store(AppState::MeasurementScreen as usize, Ordering::SeqCst);
+  CURRENT_UI_STATE.store(AppState::MeasurementScreen as u8, Ordering::SeqCst);
   UI_CHANNEL.send(AppState::MeasurementScreen).await;
 }
 
