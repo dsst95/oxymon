@@ -36,7 +36,9 @@ async fn main(spawner: Spawner) {
   fmc::init();
 
   let mut ltdc = ltdc::LtdcPeripheral::new();
-  ltdc.init().await;
+  if ltdc.init().await.is_err() {
+    defmt::error!("Failed to initialize LTDC");
+  }
 
   let window = MinimalSoftwareWindow::new(
     slint::platform::software_renderer::RepaintBufferType::SwappedBuffers,
@@ -62,7 +64,9 @@ async fn main(spawner: Spawner) {
     });
 
     if is_dirty {
-      ltdc.swap_buffers().await;
+      if ltdc.swap_buffers().await.is_err() {
+        defmt::error!("Failed to swap buffers");
+      }
     } else {
       Timer::after_millis(10).await;
     }

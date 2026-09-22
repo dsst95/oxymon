@@ -5,7 +5,7 @@ use embassy_time::Timer;
 
 use crate::{AppState, UI_CHANNEL, CURRENT_UI_STATE};
 
-const DEBOUNCE_MS: u64 = 20; // Debounce time in milliseconds
+const DEBOUNCE_MS: u64 = 20;
 
 bind_interrupts!(
     struct Irqs {
@@ -39,7 +39,7 @@ fn next_state(state: AppState) -> AppState {
 pub async fn button_task() {
   let peripherals = unsafe { Peripherals::steal() };
 
-  let mut button = ExtiInput::new(peripherals.PA0, peripherals.EXTI0, Pull::Up, Irqs);
+  let mut button = ExtiInput::new(peripherals.PA0, peripherals.EXTI0, Pull::None, Irqs);
 
   loop {
     button.wait_for_rising_edge().await;

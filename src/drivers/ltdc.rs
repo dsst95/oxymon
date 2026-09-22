@@ -31,15 +31,15 @@ bind_interrupts!(
     }
 );
 
-pub struct LtdcPeripheral<'a> {
-  work_buffer: &'a mut [TargetPixelType],
-  display_buffer: &'a mut [TargetPixelType],
-  ltdc: Option<Ltdc<'a, peripherals::LTDC, ltdc::Rgb565>>,
+pub struct LtdcPeripheral {
+  work_buffer: &'static mut [TargetPixelType],
+  display_buffer: &'static mut [TargetPixelType],
+  ltdc: Option<Ltdc<'static, peripherals::LTDC, ltdc::Rgb565>>,
 }
 
-impl<'a> LtdcPeripheral<'a> {
+impl LtdcPeripheral {
   pub fn new() -> Self {
-    let (work_buffer, display_buffer): (&mut [TargetPixelType], &mut [TargetPixelType]) = unsafe {
+    let (work_buffer, display_buffer): (&'static mut [TargetPixelType], &'static mut [TargetPixelType]) = unsafe {
       let work_buffer_cell = &mut *core::ptr::addr_of_mut!(FB1);
       let display_buffer_cell = &mut *core::ptr::addr_of_mut!(FB2);
 
@@ -59,7 +59,7 @@ impl<'a> LtdcPeripheral<'a> {
     }
   }
 
-  pub async fn init(&mut self) {
+  pub async fn init(&mut self) -> Result<(), &'static str> {
     let peripherals = unsafe { Peripherals::steal() };
 
     #[cfg(not(feature = "emulator"))]
@@ -128,7 +128,9 @@ impl<'a> LtdcPeripheral<'a> {
       peripherals.PG6,
     ));
 
-    self.ltdc.as_mut().unwrap().init(&LtdcConfiguration {
+    let ltdc = self.ltdc.as_mut().ok_or("Failed to initialize LTDC peripheral")?;
+
+    ltdc.init(&LtdcConfiguration {
       active_width: DISPLAY_WIDTH as u16,
       active_height: DISPLAY_HEIGHT as u16,
       h_back_porch: 20,
@@ -143,7 +145,7 @@ impl<'a> LtdcPeripheral<'a> {
       pixel_clock_polarity: ltdc::PolarityEdge::FallingEdge,
     });
 
-    self.ltdc.as_mut().unwrap().init_layer(
+    ltdc.init_layer(
       &LtdcLayerConfig {
         layer: ltdc::LtdcLayer::Layer1,
         pixel_format: ltdc::PixelFormat::Rgb565,
@@ -155,36 +157,36 @@ impl<'a> LtdcPeripheral<'a> {
       None,
     );
 
-    self
-      .ltdc
-      .as_mut()
-      .unwrap()
+    ltdc
       .set_buffer(
         ltdc::LtdcLayer::Layer1,
         self.display_buffer.as_ptr() as *const _,
       )
       .await
-      .unwrap();
+      .map_err(|_| "Failed to set buffer")?;
 
-    self.ltdc.as_mut().unwrap().enable();
+    ltdc.enable();
+
+    Ok(())
   }
 
   pub fn get_active_buffer(&mut self) -> &mut [TargetPixelType] {
     self.work_buffer
   }
 
-  pub async fn swap_buffers(&mut self) {
+  pub async fn swap_buffers(&mut self) -> Result<(), &'static str> {
     self
       .ltdc
       .as_mut()
-      .unwrap()
+      .ok_or("LTDC not initialized")?
       .set_buffer(
         ltdc::LtdcLayer::Layer1,
         self.work_buffer.as_ptr() as *const _,
       )
       .await
-      .unwrap();
+      .map_err(|_| "Failed to swap buffers")?;
 
     core::mem::swap(&mut self.work_buffer, &mut self.display_buffer);
+    Ok(())
   }
 }
