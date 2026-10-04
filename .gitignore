@@ -24,3 +24,8 @@ target
 # Added by cargo
 
 /target
+
+// CAD Backup files
+
+cad/*.FCBak
+cad/*.FCStd.*
