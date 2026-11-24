@@ -33,17 +33,17 @@ embassy-time = { git = "https://github.com/embassy-rs/embassy.git", package = "e
 embassy-futures = { git = "https://github.com/embassy-rs/embassy.git", package = "embassy-futures", rev = "6bc320467800c7fd390a9344aae0e7beb7d78d97" }
 stm32-fmc = "0.4.0"
 
-defmt = "1.1.1"
-defmt-rtt = "1.3.0"
+defmt = "1.2.0"
+defmt-rtt = "1.3.1"
 panic-probe = { version = "1.0.0", features = ["print-defmt"] }
 
-cortex-m = { version = "0.7.9", features = [
+cortex-m = { version = "0.7.10", features = [
   "inline-asm",
   "critical-section-single-core",
 ] }
-cortex-m-rt = "0.7.6"
+cortex-m-rt = "0.7.7"
 
-slint = { version = "1.17.0", default-features = false, features = [
+slint = { version = "1.19.1", default-features = false, features = [
   "compat-1-2",
   "unsafe-single-threaded",
   "libm",
@@ -67,7 +67,7 @@ codegen-units = 1
 debug = 2
 
 [build-dependencies]
-slint-build = "1.17.0"
+slint-build = "1.19.1"
 
 [package.metadata.embassy]
 build = [
@@ -78,3 +78,6 @@ build = [
 
 [features]
 emulator = []
+
+[lints.cargo]
+unused_dependencies = "deny"
